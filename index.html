@@ -86,7 +86,7 @@ td .qty{min-width:64px}td .rate{min-width:84px}
 .up b{font-size:26px;font-weight:700;color:#000}
 .up:hover{border-color:#000;color:#000}
 .slot.has .up{border:1px solid var(--rule);background:#fff}
-.up img{width:100%;height:100%;object-fit:contain;display:block}
+.up img{width:100%;height:100%;display:block}
 .rmp{position:absolute;top:-8px;right:-8px;width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:#000;color:#fff;font-size:16px;line-height:1;padding:0}
 .capturing .slot:not(.has){display:none}
 .capturing .rmp{display:none}
@@ -363,7 +363,13 @@ const fname=ext=>'FROSTLINE-payslip-'+(($('#sewer').value||'sewer').trim().repla
 async function shot(){
   if(typeof html2canvas!=='function')throw new Error('nolib');
   closeAll();const s=$('#sheet');s.classList.add('capturing');
-  try{return await html2canvas(s,{scale:2,backgroundColor:'#ffffff'})}finally{s.classList.remove('capturing')}
+  try{return await html2canvas(s,{scale:2,backgroundColor:'#ffffff',onclone:doc=>{
+    doc.querySelectorAll('#sheet .up,#sheet .ddb').forEach(b=>{const d=doc.createElement('div');d.className=b.className;d.innerHTML=b.innerHTML;d.style.cssText='display:flex;align-items:center;justify-content:center;box-sizing:border-box';
+      if(b.classList.contains('ddb')){d.style.justifyContent='flex-start';d.style.background='#fff';d.style.fontWeight='700'}b.replaceWith(d)});
+    doc.querySelectorAll('#sheet .ddb span').forEach(sp=>{sp.style.whiteSpace='normal';sp.style.overflow='visible'});
+    doc.querySelectorAll('#sheet .ddb.empty').forEach(d=>d.closest('.ddw').style.display='none');
+    doc.querySelectorAll('#sheet select').forEach(sel=>{const d=doc.createElement('div');d.textContent=sel.value;d.style.cssText='min-height:44px;border:1px solid #d4d4d4;border-radius:6px;padding:9px 10px;background:#fff;box-sizing:border-box';sel.replaceWith(d)});
+  }})}finally{s.classList.remove('capturing')}
 }
 let dl=null;
 const plainDl={save:async({filename,data})=>{const u=URL.createObjectURL(data),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}};
