@@ -369,10 +369,15 @@ async function shot(){
     doc.querySelectorAll('#sheet .ddb span').forEach(sp=>{sp.style.whiteSpace='normal';sp.style.overflow='visible'});
     doc.querySelectorAll('#sheet .ddb.empty').forEach(d=>d.closest('.ddw').style.display='none');
     doc.querySelectorAll('#sheet #lines tbody tr').forEach(tr=>{const l=lines.find(x=>x.id===tr.dataset.id);if(!l)return;
-      const oth=l.others.filter(o=>String(o.desc).trim()||(+o.price||0));
-      tr.querySelectorAll('.oth').forEach(el=>{const o=l.others.find(x=>x.id===el.dataset.o);if(!o||!oth.includes(o))el.remove()});
-      if(!l.rush&&!oth.length){const c=tr.querySelector('.c-add'),n=doc.createElement('div');n.textContent='No add-ons';n.style.cssText='padding-top:10px;color:#5a5a5a;font-style:italic';c.appendChild(n)}});
-    if(!extras.some(e=>e.on)){const tb=doc.querySelector('#sheet #extras tbody');const r=doc.createElement('tr');const td=doc.createElement('td');td.colSpan=4;td.textContent='No additions or expenses';td.style.cssText='padding:12px 6px;color:#5a5a5a;font-style:italic';r.appendChild(td);tb.appendChild(r)}
+      const items=[];if(l.rush)items.push('Rush fee +'+peso(rush)+' / pc');
+      l.others.forEach(o=>{const d=String(o.desc).trim(),v=+o.price||0;if(d||v)items.push((d||'Others')+' +'+peso(v)+' / pc')});
+      const c=tr.querySelector('.c-add');c.textContent='';
+      if(!items.length){const n=doc.createElement('div');n.textContent='No add-ons';n.style.cssText='padding-top:10px;color:#5a5a5a;font-style:italic';c.appendChild(n)}
+      items.forEach(t=>{const n=doc.createElement('div');n.textContent=t;n.style.cssText='display:inline-block;margin:4px 6px 4px 0;padding:6px 12px;border-radius:999px;background:#000;color:#fff;font-size:15px;line-height:1.3;white-space:nowrap';c.appendChild(n)})});
+    const tb=doc.querySelector('#sheet #extras tbody');tb.textContent='';
+    const ex=extras.filter(e=>e.on&&(String(e.reason).trim()||(+e.amt||0)));
+    if(!ex.length){const r=doc.createElement('tr'),td=doc.createElement('td');td.colSpan=4;td.textContent='No additions or expenses';td.style.cssText='padding:12px 6px;color:#5a5a5a;font-style:italic';r.appendChild(td);tb.appendChild(r)}
+    ex.forEach(e=>{const r=doc.createElement('tr');[['✓','font-weight:700'],[String(e.reason).trim()||'Addition',''],[peso(e.amt),'text-align:right;white-space:nowrap']].forEach(([t,st])=>{const td=doc.createElement('td');td.textContent=t;td.style.cssText='padding:12px 6px;'+st;r.appendChild(td)});r.appendChild(doc.createElement('td'));tb.appendChild(r)});
     doc.querySelectorAll('#sheet select').forEach(sel=>{const d=doc.createElement('div');d.textContent=sel.value;d.style.cssText='min-height:44px;border:1px solid #d4d4d4;border-radius:6px;padding:9px 10px;background:#fff;box-sizing:border-box';sel.replaceWith(d)});
   }})}finally{s.classList.remove('capturing')}
 }
